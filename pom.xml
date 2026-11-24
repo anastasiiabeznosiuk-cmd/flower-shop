@@ -26,6 +26,12 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
+        <!-- Bean Validation: @NotBlank, @Positive, @Valid -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
         <!-- JUnit 5, Mockito, AssertJ, MockMvc, JsonPath -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

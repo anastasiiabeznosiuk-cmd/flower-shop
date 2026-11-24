@@ -100,7 +100,9 @@ class FlowerApiIntegrationTest {
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/flowers/{id}", id))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.details").isArray());
     }
 
     @Test
@@ -111,7 +113,22 @@ class FlowerApiIntegrationTest {
         mockMvc.perform(put("/api/flowers/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request("Хризантеми", "букет"))))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void create_invalidBody_returns400WithDetails() throws Exception {
+        FlowerRequest invalid = new FlowerRequest("", "букет", null, new BigDecimal("-5"),
+                null, null, null, null);
+
+        mockMvc.perform(post("/api/flowers")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalid)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.details").isArray())
+                .andExpect(jsonPath("$.details.length()").value(2));
     }
 
     // ---- допоміжні методи ----

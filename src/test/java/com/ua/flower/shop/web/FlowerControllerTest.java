@@ -19,6 +19,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -30,9 +31,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Інтеграційний тест-зріз (slice) веб-шару.
- * @WebMvcTest піднімає лише контролер і Spring MVC — без сервісу й репозиторію.
+ * @WebMvcTest піднімає лише контролер, GlobalExceptionHandler і Spring MVC — без сервісу й репозиторію.
  * Сервіс замінено заглушкою (@MockBean), бо тут перевіряємо саме контролер:
- * адреси, коди відповіді й JSON.
+ * адреси, коди відповіді, JSON, валідацію й формат помилок.
  * MockMvc надсилає запити без запуску справжнього сервера.
  */
 @WebMvcTest(FlowerController.class)
@@ -41,6 +42,11 @@ class FlowerControllerTest {
     private static final String VALID_BODY = """
             {"name":"Ромашки польові","category":"букет","color":"білий","price":450.00,
              "stemsCount":21,"season":"літо","photoUrl":"/photos/chamomile.jpg","description":"Опис"}
+            """;
+
+    // порожня назва і від'ємна ціна → дві помилки валідації
+    private static final String INVALID_BODY = """
+            {"name":"","category":"букет","price":-5}
             """;
 
     @Autowired
@@ -88,7 +94,12 @@ class FlowerControllerTest {
         when(flowerService.findById(999L)).thenThrow(new FlowerNotFoundException(999L));
 
         mockMvc.perform(get("/api/flowers/999"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Квітку з id=999 не знайдено"))
+                .andExpect(jsonPath("$.details").isArray())
+                .andExpect(jsonPath("$.details").isEmpty());
     }
 
     // ---------- POST ----------
@@ -100,6 +111,18 @@ class FlowerControllerTest {
         mockMvc.perform(post("/api/flowers").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(6));
+    }
+
+    @Test
+    void create_returns400WhenBodyInvalid() throws Exception {
+        mockMvc.perform(post("/api/flowers").contentType(MediaType.APPLICATION_JSON).content(INVALID_BODY))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.details").isArray())
+                .andExpect(jsonPath("$.details.length()").value(2));
+
+        verify(flowerService, never()).create(any());   // до сервісу некоректні дані не дійшли
     }
 
     // ---------- PUT ----------
@@ -118,7 +141,15 @@ class FlowerControllerTest {
         when(flowerService.update(eq(999L), any(FlowerRequest.class))).thenThrow(new FlowerNotFoundException(999L));
 
         mockMvc.perform(put("/api/flowers/999").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void update_returns400WhenBodyInvalid() throws Exception {
+        mockMvc.perform(put("/api/flowers/1").contentType(MediaType.APPLICATION_JSON).content(INVALID_BODY))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details").isArray());
     }
 
     // ---------- DELETE ----------
@@ -136,7 +167,8 @@ class FlowerControllerTest {
         doThrow(new FlowerNotFoundException(999L)).when(flowerService).delete(999L);
 
         mockMvc.perform(delete("/api/flowers/999"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
     }
 
     private FlowerDetailDto detail(Long id) {
