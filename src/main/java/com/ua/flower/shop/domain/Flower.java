@@ -1,23 +1,50 @@
 package com.ua.flower.shop.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.math.BigDecimal;
 
 /**
  * Доменна модель: квітка (букет) у магазині.
- * Звичайний Java-клас без анотацій Spring.
+ * З заняття 2.1 це JPA-сутність: Hibernate зберігає кожну квітку як рядок таблиці flowers.
+ * Анотації JPA (jakarta.persistence) лише описують, як поля лягають у стовпці; анотацій Spring тут немає.
  */
+@Entity
+@Table(name = "flowers")
 public class Flower {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)   // id генерує сама БД (автоінкремент)
     private Long id;
+
+    @Column(nullable = false)
     private String name;          // назва, напр. "Троянда Red Naomi"
+
+    @Column(nullable = false)
     private String category;      // категорія: букет, композиція, у горщику (для фільтра)
+
     private String color;         // колір
+
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal price;     // ціна, грн
+
+    @Column(name = "stems_count")
     private Integer stemsCount;   // кількість стебел
+
     private String season;        // сезон цвітіння
+
+    @Column(name = "photo_url")
     private String photoUrl;      // фото (для картки)
+
+    @Column(length = 2000)
     private String description;   // опис (для сторінки квітки)
 
+    /** Конструктор без параметрів обов'язковий для JPA: Hibernate створює об'єкти сам. */
     public Flower() {
     }
 

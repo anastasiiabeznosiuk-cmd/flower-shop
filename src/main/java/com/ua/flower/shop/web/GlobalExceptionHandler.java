@@ -1,6 +1,7 @@
 package com.ua.flower.shop.web;
 
 import com.ua.flower.shop.exception.FlowerNotFoundException;
+import com.ua.flower.shop.exception.InvalidSortException;
 import com.ua.flower.shop.web.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -22,6 +23,17 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNotFound(FlowerNotFoundException ex) {
         return new ErrorResponse(404, "Not Found", ex.getMessage(), List.of());
+    }
+
+    // Некоректне поле сортування (?sort=abc) → 400 з переліком дозволених полів
+    @ExceptionHandler(InvalidSortException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleInvalidSort(InvalidSortException ex) {
+        List<String> details = ex.getAllowed().stream()
+                .sorted()
+                .map(field -> "дозволене поле: " + field)
+                .toList();
+        return new ErrorResponse(400, "Bad Request", ex.getMessage(), details);
     }
 
     // Тіло запиту не пройшло валідацію (@Valid) → 400 з переліком проблем

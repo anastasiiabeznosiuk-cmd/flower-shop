@@ -1,0 +1,12 @@
+# Головний changelog: Liquibase виконує файли по черзі.
+# Уже застосований changeSet НЕ можна змінювати (Liquibase перевіряє контрольну суму);
+# нові зміни — лише новими файлами.
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-create-flowers.yaml
+  - include:
+      file: db/changelog/changes/002-seed-flowers.yaml
+  - include:
+      file: db/changelog/changes/003-seed-more-flowers.yaml
+  - include:
+      file: db/changelog/changes/004-view-and-function.yaml

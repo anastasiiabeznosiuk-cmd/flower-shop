@@ -1,0 +1,38 @@
+# VIEW і збережена функція: SQL-логіка, яку застосунок викликає через нативні запити.
+databaseChangeLog:
+  - changeSet:
+      id: 004-view-flower-category-stats
+      author: beznosiuk
+      comment: "VIEW: статистика квітів за категоріями"
+      changes:
+        - createView:
+            viewName: flower_category_stats
+            replaceIfExists: true
+            selectQuery: >
+              SELECT category,
+                     COUNT(*) AS flowers_count,
+                     MIN(price) AS min_price,
+                     MAX(price) AS max_price,
+                     ROUND(AVG(price), 2) AS avg_price
+              FROM flowers
+              GROUP BY category
+
+  - changeSet:
+      id: 004-function-flowers-total-price
+      author: beznosiuk
+      comment: "Функція: сума цін квітів категорії"
+      changes:
+        - sql:
+            splitStatements: false       # тіло функції між $$ — одна інструкція, не ділити по «;»
+            sql: |
+              CREATE OR REPLACE FUNCTION flowers_total_price(p_category TEXT)
+              RETURNS NUMERIC
+              LANGUAGE sql
+              AS $$
+                SELECT COALESCE(SUM(price), 0)
+                FROM flowers
+                WHERE LOWER(category) = LOWER(p_category)
+              $$
+      rollback:
+        - sql:
+            sql: DROP FUNCTION IF EXISTS flowers_total_price(TEXT)

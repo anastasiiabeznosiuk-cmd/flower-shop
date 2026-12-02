@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:16-alpine          # легкий образ; приймає часовий пояс Europe/Kiev
+    environment:
+      POSTGRES_DB: flowershop
+      POSTGRES_USER: flowershop
+      POSTGRES_PASSWORD: flowershop
+    ports:
+      - "5432:5432"                    # порт контейнера → порт Mac, щоб застосунок достукався
+    volumes:
+      - flowershop-pgdata:/var/lib/postgresql/data   # дані переживають перезапуск контейнера
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flowershop -d flowershop"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  flowershop-pgdata:

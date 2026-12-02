@@ -91,3 +91,89 @@ curl -i -X POST http://localhost:8080/api/flowers \
 ```
 
 Те саме для `PUT` з некоректним тілом.
+
+## 8. PostgreSQL і пагінація (ПЗ 2.3)
+
+Спершу підніміть БД і запустіть застосунок (Liquibase сам створить таблицю і 20 стартових квітів):
+
+```bash
+docker compose up -d
+./mvnw spring-boot:run
+```
+
+### Дві різні сторінки переліку
+
+Сторінка 0 (перші 5 квітів, за id):
+
+```bash
+curl "http://localhost:8080/api/flowers/page?page=0&size=5"
+```
+
+Сторінка 1 (наступні 5):
+
+```bash
+curl "http://localhost:8080/api/flowers/page?page=1&size=5"
+```
+
+Очікувано: у кожній відповіді `"content"` — 5 різних квітів, `"page": 0` і `"page": 1`, `"size": 5`, `"totalElements": 20`, `"totalPages": 4`.
+
+### Сортування
+
+Найдорожчі спочатку:
+
+```bash
+curl "http://localhost:8080/api/flowers/page?page=0&size=5&sort=price,desc"
+```
+
+Кілька полів (спершу за категорією, потім від дешевших):
+
+```bash
+curl "http://localhost:8080/api/flowers/page?sort=category,asc&sort=price,asc"
+```
+
+Некоректне поле → 400:
+
+```bash
+curl -i "http://localhost:8080/api/flowers/page?sort=abc,asc"
+```
+
+### Фільтр
+
+Кириличні значення передаємо через `--data-urlencode` (curl сам закодує їх в адресі):
+
+```bash
+curl -G "http://localhost:8080/api/flowers/page" --data-urlencode "category=букет" -d "size=5"
+curl -G "http://localhost:8080/api/flowers/page" --data-urlencode "name=троянд"
+```
+
+### VIEW і збережена функція
+
+Статистика за категоріями (VIEW `flower_category_stats`):
+
+```bash
+curl "http://localhost:8080/api/flowers/stats/categories"
+```
+
+Сума цін категорії (функція `flowers_total_price`):
+
+```bash
+curl -G "http://localhost:8080/api/flowers/stats/total-price" --data-urlencode "category=букет"
+```
+
+### Перевірка прямо в БД (psql)
+
+```bash
+docker compose exec postgres psql -U flowershop -d flowershop -c "SELECT id, name, category, price FROM flowers ORDER BY id;"
+docker compose exec postgres psql -U flowershop -d flowershop -c "SELECT * FROM flower_category_stats;"
+docker compose exec postgres psql -U flowershop -d flowershop -c "SELECT flowers_total_price('букет');"
+docker compose exec postgres psql -U flowershop -d flowershop -c "SELECT id, author, filename FROM databasechangelog;"
+```
+
+Дані переживають перезапуск: створіть квітку (розділ 4), зупиніть застосунок (Control+C), запустіть знову — квітка на місці.
+
+Зупинити БД (дані лишаються в томі) і зупинити з видаленням даних:
+
+```bash
+docker compose down
+docker compose down -v
+```

@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-flowers
+      author: beznosiuk
+      changes:
+        - createTable:
+            tableName: flowers
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true          # у PostgreSQL — identity, id видає БД
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: category
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: color
+                  type: varchar(255)
+              - column:
+                  name: price
+                  type: numeric(10, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: stems_count
+                  type: int
+              - column:
+                  name: season
+                  type: varchar(255)
+              - column:
+                  name: photo_url
+                  type: varchar(255)
+              - column:
+                  name: description
+                  type: varchar(2000)

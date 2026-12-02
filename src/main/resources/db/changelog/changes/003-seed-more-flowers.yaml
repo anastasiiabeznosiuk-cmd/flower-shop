@@ -1,0 +1,95 @@
+# Ще квіти — окремим changeSet-ом: 002 уже застосовано, змінювати його не можна.
+databaseChangeLog:
+  - changeSet:
+      id: 003-seed-more-flowers
+      author: beznosiuk
+      comment: "ще 8 квітів (разом 20)"
+      changes:
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Лаванда в горщику" }
+              - column: { name: category, value: "у горщику" }
+              - column: { name: color, value: "фіолетовий" }
+              - column: { name: price, valueNumeric: 650.00 }
+              - column: { name: stems_count, valueNumeric: 1 }
+              - column: { name: season, value: "літо" }
+              - column: { name: photo_url, value: "/photos/lavender.jpg" }
+              - column: { name: description, value: "Ароматна лаванда в глиняному горщику. Любить сонце." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Соняшники" }
+              - column: { name: category, value: "букет" }
+              - column: { name: color, value: "жовтий" }
+              - column: { name: price, valueNumeric: 690.00 }
+              - column: { name: stems_count, valueNumeric: 7 }
+              - column: { name: season, value: "літо" }
+              - column: { name: photo_url, value: "/photos/sunflowers.jpg" }
+              - column: { name: description, value: "Сонячний букет із семи соняшників — настрій літа в будь-яку пору." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Гербери мікс" }
+              - column: { name: category, value: "букет" }
+              - column: { name: color, value: "різнокольоровий" }
+              - column: { name: price, valueNumeric: 820.00 }
+              - column: { name: stems_count, valueNumeric: 11 }
+              - column: { name: season, value: "цілий рік" }
+              - column: { name: photo_url, value: "/photos/gerbera-mix.jpg" }
+              - column: { name: description, value: "Яскраві гербери в прозорій плівці. Добре стоять у вазі." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Кошик «Весняний ранок»" }
+              - column: { name: category, value: "композиція" }
+              - column: { name: color, value: "різнокольоровий" }
+              - column: { name: price, valueNumeric: 2100.00 }
+              - column: { name: stems_count, valueNumeric: 35 }
+              - column: { name: season, value: "весна" }
+              - column: { name: photo_url, value: "/photos/spring-basket.jpg" }
+              - column: { name: description, value: "Плетений кошик із тюльпанів, мімози та гіацинтів." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Антуріум червоний" }
+              - column: { name: category, value: "у горщику" }
+              - column: { name: color, value: "червоний" }
+              - column: { name: price, valueNumeric: 1150.00 }
+              - column: { name: stems_count, valueNumeric: 3 }
+              - column: { name: season, value: "цілий рік" }
+              - column: { name: photo_url, value: "/photos/anthurium.jpg" }
+              - column: { name: description, value: "Антуріум із глянцевими червоними квітками в керамічному горщику." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Букет «Ніжність»" }
+              - column: { name: category, value: "букет" }
+              - column: { name: color, value: "рожевий" }
+              - column: { name: price, valueNumeric: 1450.00 }
+              - column: { name: stems_count, valueNumeric: 17 }
+              - column: { name: season, value: "цілий рік" }
+              - column: { name: photo_url, value: "/photos/tenderness.jpg" }
+              - column: { name: description, value: "Кущові троянди, гіпсофіла й еустома в рожевих тонах." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Гвоздики голландські" }
+              - column: { name: category, value: "букет" }
+              - column: { name: color, value: "бордовий" }
+              - column: { name: price, valueNumeric: 600.00 }
+              - column: { name: stems_count, valueNumeric: 15 }
+              - column: { name: season, value: "цілий рік" }
+              - column: { name: photo_url, value: "/photos/carnations.jpg" }
+              - column: { name: description, value: "Стійкий букет бордових гвоздик. Може стояти до трьох тижнів." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Композиція у флораріумі" }
+              - column: { name: category, value: "композиція" }
+              - column: { name: color, value: "зелений" }
+              - column: { name: price, valueNumeric: 1950.00 }
+              - column: { name: stems_count, valueNumeric: 6 }
+              - column: { name: season, value: "цілий рік" }
+              - column: { name: photo_url, value: "/photos/florarium.jpg" }
+              - column: { name: description, value: "Міні-сад із мохом і сукулентами в скляній кулі." }

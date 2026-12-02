@@ -4,14 +4,18 @@ import com.ua.flower.shop.domain.Flower;
 import com.ua.flower.shop.repository.FlowerRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
 /**
- * Сидер: під час запуску програми додає у сховище початкові квіти.
+ * Сидер для профілю inmemory: під час запуску додає у сховище в пам'яті початкові квіти.
+ * У PostgreSQL стартові квіти додає Liquibase (002-seed-flowers.yaml, 003-seed-more-flowers.yaml),
+ * тому за замовчуванням цей клас не працює.
  */
 @Component
+@Profile("inmemory")
 public class FlowerSeeder implements ApplicationRunner {
 
     private final FlowerRepository repository;
@@ -22,6 +26,9 @@ public class FlowerSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        if (!repository.findAll().isEmpty()) {
+            return;   // у базі вже є квіти — нічого не додаємо
+        }
         repository.save(new Flower(null, "Троянда Red Naomi", "букет", "червоний",
                 new BigDecimal("1850.00"), 25, "цілий рік", "/photos/red-naomi.jpg",
                 "Класичний букет із 25 насичено-червоних троянд з великим бутоном. Стоїть у вазі до 10 днів."));

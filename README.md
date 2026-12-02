@@ -124,3 +124,98 @@
 - **Сидер `FlowerSeeder`.** Окремо не тестується: він лише наповнює демо-дані, а в наскрізних тестах сховище очищується перед кожним тестом.
 - **База даних.** У модулі 1 дані зберігаються в пам'яті; тести з реальною БД з'являться в модулі 2.
 - **Нефункціональні тести** (навантаження, безпека, швидкодія) — поза межами завдання.
+
+## Модуль 2: PostgreSQL, Liquibase, пагінація (заняття 2.1–2.2, ПЗ 2.3)
+
+Квіти зберігаються в **PostgreSQL** у Docker, схемою й стартовими даними керує **Liquibase**, перелік віддається **сторінками** з сортуванням і фільтром.
+
+### Що змінилося
+
+| Що | Де |
+|----|----|
+| PostgreSQL 16 у Docker | `docker-compose.yml` (`postgres:16-alpine`, том `flowershop-pgdata`) |
+| JPA, драйвер PostgreSQL, Liquibase, Testcontainers | `pom.xml` |
+| Адреса БД, `ddl-auto=validate`, changelog Liquibase | `application.properties` |
+| `Flower` — JPA-сутність (`@Entity`, `@Table`, `@Id`, `@GeneratedValue(IDENTITY)`, `@Column`) | `domain/Flower.java` |
+| Репозиторій Spring Data: derived query, `@Query` (JPQL), нативні запити до VIEW і функції | `repository/FlowerJpaRepository.java` |
+| Адаптер `@Primary`, що реалізує наш `FlowerRepository` | `repository/JpaFlowerRepositoryAdapter.java` |
+| Сховище в пам'яті й сидер — лише в профілі `inmemory` | `InMemoryFlowerRepository.java`, `FlowerSeeder.java` |
+| Міграції Liquibase | `src/main/resources/db/changelog/` |
+| Сторінка з метаданими | `web/dto/PageDto.java`, `GET /api/flowers/page` |
+| Статистика з VIEW і сума з функції | `GET /api/flowers/stats/categories`, `GET /api/flowers/stats/total-price` |
+
+**Інверсія залежностей (DIP).** Сервіс і контролер залежать від інтерфейсу `FlowerRepository`, а не від реалізації. Щоб перейти з пам'яті на PostgreSQL, додано нову реалізацію `JpaFlowerRepositoryAdapter` (позначена `@Primary`), а стара `InMemoryFlowerRepository` працює лише в профілі `inmemory`. Сервіс і контролер для цього не змінювалися.
+
+### Liquibase
+
+```
+db/changelog/db.changelog-master.yaml        головний файл, підключає решту по черзі
+db/changelog/changes/001-create-flowers.yaml     таблиця flowers (createTable)
+db/changelog/changes/002-seed-flowers.yaml       12 стартових квітів (insert)
+db/changelog/changes/003-seed-more-flowers.yaml  ще 8 квітів — разом 20
+db/changelog/changes/004-view-and-function.yaml  VIEW flower_category_stats і функція flowers_total_price
+```
+
+- `spring.jpa.hibernate.ddl-auto=validate`: Hibernate нічого не створює, лише перевіряє, що таблиця відповідає класу `Flower`. Схему повністю веде Liquibase, тож чиста БД сама створюється й наповнюється під час старту.
+- Liquibase записує кожен виконаний changeSet у таблицю `DATABASECHANGELOG` разом із контрольною сумою (MD5).
+- **Що буде, якщо змінити вже застосований changeSet?** На наступному старті Liquibase порахує нову контрольну суму, побачить, що вона не збігається з записаною, і зупинить запуск застосунку з помилкою `ValidationFailedException` (`checksum ... was ... but is now ...`). Тому вже застосовані changeSet-и не змінюємо: нові дані чи зміни — лише новим changeSet-ом (так додано `003-seed-more-flowers`).
+
+### Пагінація, сортування, фільтр
+
+`GET /api/flowers/page?page=0&size=5&sort=price,desc&category=букет&name=троянд`
+
+| Параметр | Значення | За замовчуванням |
+|----------|----------|------------------|
+| `page` | номер сторінки з нуля | 0 |
+| `size` | скільки записів на сторінці | 20 |
+| `sort` | `поле,asc` або `поле,desc`; можна кілька: `sort=category,asc&sort=price,desc` | `id` |
+| `category` | точна категорія (без урахування регістру) | без фільтра |
+| `name` | частина назви | без фільтра |
+
+Spring сам збирає з `page`, `size`, `sort` об'єкт `Pageable`, а репозиторій повертає `Page<Flower>`: вміст сторінки + загальна кількість записів (окремий `COUNT`-запит). Назовні віддається власний `PageDto`:
+
+```json
+{ "content": [ ... ], "page": 0, "size": 5, "totalElements": 20, "totalPages": 4 }
+```
+
+- Сортувати можна за `id`, `name`, `category`, `color`, `price`, `stemsCount`, `season`; інше поле → 400 з переліком дозволених.
+- До сортування завжди додається `id` останнім ключем, щоб при однакових цінах записи не «перескакували» між сторінками.
+- Фільтр — JPQL-запит `@Query` з необов'язковими параметрами (`:category IS NULL OR ...`). Старий `GET /api/flowers?category=` працює через derived query `findByCategoryIgnoreCaseOrderByIdAsc` (SQL будується за назвою методу).
+- `Page` vs `Slice`: `Page` знає загальну кількість записів і сторінок (робить додатковий `COUNT`), `Slice` знає лише, чи є наступна сторінка, — дешевше, але без `totalElements`.
+
+### VIEW і збережена функція
+
+- `flower_category_stats` (VIEW) — кількість, мінімальна, максимальна й середня ціна за кожною категорією. Застосунок читає його нативним запитом: `GET /api/flowers/stats/categories`.
+- `flowers_total_price(category)` (функція) — сума цін квітів категорії. Виклик: `SELECT flowers_total_price(:category)`, ендпоінт `GET /api/flowers/stats/total-price?category=букет`.
+
+Навіщо: VIEW зберігає складний запит у БД під одним іменем (його можна читати як таблицю), функція — повторно використовувану логіку на боці БД. З JPA обидва викликаються через `@Query(..., nativeQuery = true)`.
+
+### Запуск
+
+Потрібні Java 21 і запущений Docker.
+
+```bash
+docker compose up -d          # підняти PostgreSQL
+./mvnw spring-boot:run        # запустити застосунок (Liquibase сам створить таблицю й дані)
+```
+
+Перевірити рядки в БД:
+
+```bash
+docker compose exec postgres psql -U flowershop -d flowershop -c "SELECT id, name, category, price FROM flowers ORDER BY id;"
+```
+
+Сховище в пам'яті (БД не потрібна): `./mvnw spring-boot:run -Dspring-boot.run.profiles=inmemory`.
+
+### Тести проти справжнього PostgreSQL (Testcontainers)
+
+```bash
+./mvnw test
+```
+
+- `AbstractIntegrationTest` — один спільний контейнер `postgres:16-alpine` на всі інтеграційні тести; `@DynamicPropertySource` передає його адресу, логін і пароль застосунку. Liquibase створює в ньому схему так само, як у робочій БД.
+- `FlowerApiIntegrationTest` — CRUD, пагінація (25 записів, `size=10` → 10 у `content`, `totalElements=25`), сортування, фільтр, VIEW і функція. Перед кожним тестом таблиця очищується, кожен тест створює свої дані.
+- `LiquibaseMigrationIntegrationTest` — усі changeSet-и виконано, таблиця, VIEW і функція існують.
+- Модульні тести (`FlowerServiceImplTest`, Mockito) і `@WebMvcTest` БД не потребують.
+- Ryuk вимкнено в `pom.xml` (як на занятті, для Rancher Desktop): при звичайному завершенні тестів контейнер усе одно зупиняється.
+- Testcontainers 1.21.4: Docker Engine 29 відхиляє старіші версії, тому версію задано в `pom.xml`.

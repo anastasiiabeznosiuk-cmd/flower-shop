@@ -1,0 +1,139 @@
+# Стартові квіти. id не задаємо — його видає БД (identity).
+databaseChangeLog:
+  - changeSet:
+      id: 002-seed-flowers
+      author: beznosiuk
+      comment: "12 стартових квітів"
+      changes:
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Троянда Red Naomi" }
+              - column: { name: category, value: "букет" }
+              - column: { name: color, value: "червоний" }
+              - column: { name: price, valueNumeric: 1850.00 }
+              - column: { name: stems_count, valueNumeric: 25 }
+              - column: { name: season, value: "цілий рік" }
+              - column: { name: photo_url, value: "/photos/red-naomi.jpg" }
+              - column: { name: description, value: "Класичний букет із 25 насичено-червоних троянд з великим бутоном. Стоїть у вазі до 10 днів." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Тюльпани Strong Gold" }
+              - column: { name: category, value: "букет" }
+              - column: { name: color, value: "жовтий" }
+              - column: { name: price, valueNumeric: 950.00 }
+              - column: { name: stems_count, valueNumeric: 31 }
+              - column: { name: season, value: "весна" }
+              - column: { name: photo_url, value: "/photos/strong-gold.jpg" }
+              - column: { name: description, value: "Яскравий весняний букет із 31 жовтого тюльпана. Чудовий подарунок на 8 Березня." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Півонії Sarah Bernhardt" }
+              - column: { name: category, value: "композиція" }
+              - column: { name: color, value: "ніжно-рожевий" }
+              - column: { name: price, valueNumeric: 2400.00 }
+              - column: { name: stems_count, valueNumeric: 15 }
+              - column: { name: season, value: "травень–червень" }
+              - column: { name: photo_url, value: "/photos/sarah-bernhardt.jpg" }
+              - column: { name: description, value: "Пишні ароматні півонії в капелюшній коробці. Розкриваються за 2–3 дні." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Хризантеми кущові" }
+              - column: { name: category, value: "букет" }
+              - column: { name: color, value: "білий" }
+              - column: { name: price, valueNumeric: 700.00 }
+              - column: { name: stems_count, valueNumeric: 9 }
+              - column: { name: season, value: "осінь" }
+              - column: { name: photo_url, value: "/photos/chrysanthemum-white.jpg" }
+              - column: { name: description, value: "Невибагливий осінній букет: на кожному стеблі кілька суцвіть. Дуже довго стоїть." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Гортензія Magical" }
+              - column: { name: category, value: "у горщику" }
+              - column: { name: color, value: "блакитний" }
+              - column: { name: price, valueNumeric: 1300.00 }
+              - column: { name: stems_count, valueNumeric: 5 }
+              - column: { name: season, value: "літо" }
+              - column: { name: photo_url, value: "/photos/hydrangea-magical.jpg" }
+              - column: { name: description, value: "Гортензія в керамічному горщику. Любить багато води та розсіяне світло." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Ромашки польові" }
+              - column: { name: category, value: "букет" }
+              - column: { name: color, value: "білий" }
+              - column: { name: price, valueNumeric: 450.00 }
+              - column: { name: stems_count, valueNumeric: 21 }
+              - column: { name: season, value: "літо" }
+              - column: { name: photo_url, value: "/photos/chamomile.jpg" }
+              - column: { name: description, value: "Легкий літній букет польових ромашок у крафтовому папері." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Еустома біла" }
+              - column: { name: category, value: "букет" }
+              - column: { name: color, value: "білий" }
+              - column: { name: price, valueNumeric: 1100.00 }
+              - column: { name: stems_count, valueNumeric: 11 }
+              - column: { name: season, value: "літо" }
+              - column: { name: photo_url, value: "/photos/eustoma-white.jpg" }
+              - column: { name: description, value: "Ніжна еустома, схожа на троянду. Стоїть у вазі до двох тижнів." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Альстромерії мікс" }
+              - column: { name: category, value: "букет" }
+              - column: { name: color, value: "різнокольоровий" }
+              - column: { name: price, valueNumeric: 890.00 }
+              - column: { name: stems_count, valueNumeric: 15 }
+              - column: { name: season, value: "цілий рік" }
+              - column: { name: photo_url, value: "/photos/alstroemeria-mix.jpg" }
+              - column: { name: description, value: "Різнобарвний букет альстромерій — бадьорий і довговічний." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Орхідея Фаленопсис" }
+              - column: { name: category, value: "у горщику" }
+              - column: { name: color, value: "фіолетовий" }
+              - column: { name: price, valueNumeric: 1650.00 }
+              - column: { name: stems_count, valueNumeric: 2 }
+              - column: { name: season, value: "цілий рік" }
+              - column: { name: photo_url, value: "/photos/phalaenopsis.jpg" }
+              - column: { name: description, value: "Орхідея з двома квітконосами в прозорому горщику. Цвіте кілька місяців." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Сукулент-мікс у кашпо" }
+              - column: { name: category, value: "у горщику" }
+              - column: { name: color, value: "зелений" }
+              - column: { name: price, valueNumeric: 520.00 }
+              - column: { name: stems_count, valueNumeric: 4 }
+              - column: { name: season, value: "цілий рік" }
+              - column: { name: photo_url, value: "/photos/succulents.jpg" }
+              - column: { name: description, value: "Три невибагливі сукуленти в бетонному кашпо. Поливати раз на тиждень." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Композиція «Ранкова кава»" }
+              - column: { name: category, value: "композиція" }
+              - column: { name: color, value: "кремовий" }
+              - column: { name: price, valueNumeric: 1750.00 }
+              - column: { name: stems_count, valueNumeric: 19 }
+              - column: { name: season, value: "цілий рік" }
+              - column: { name: photo_url, value: "/photos/morning-coffee.jpg" }
+              - column: { name: description, value: "Кремові троянди й еустома в коробці з кавовими зернами." }
+        - insert:
+            tableName: flowers
+            columns:
+              - column: { name: name, value: "Іриси сині" }
+              - column: { name: category, value: "букет" }
+              - column: { name: color, value: "синій" }
+              - column: { name: price, valueNumeric: 780.00 }
+              - column: { name: stems_count, valueNumeric: 15 }
+              - column: { name: season, value: "весна" }
+              - column: { name: photo_url, value: "/photos/iris-blue.jpg" }
+              - column: { name: description, value: "Свіжий весняний букет синіх ірисів з евкаліптом." }
